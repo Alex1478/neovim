@@ -88,7 +88,8 @@ needed). Highlights:
 | `prefix` | `C-s` |
 | `prefix + h/j/k/l` | Move focus between panes |
 | `prefix + \|` / `prefix + _` | Split vertical / horizontal |
-| `prefix + g` | Toggle [lazygit](https://github.com/jesseduffield/lazygit) in a floating popup (90%×90%, auto-closes on exit). Press again to force-close from any lazygit view (also: `q` / `<ctrl+c>` quit lazygit itself from top-level views) |
+| `prefix + g` | Open [lazygit](https://github.com/jesseduffield/lazygit) in a floating popup (90%×90%, auto-closes on exit; `q` / `<ctrl+c>` quit lazygit itself from top-level views) |
+| `prefix + G` | Force-close the lazygit popup from any view (useful when nested in a commit message box, menu, etc.) |
 | `prefix + r` | Reload tmux config |
 | `prefix + S` / `prefix + R` | Save / restore session (tmux-resurrect) |
 
