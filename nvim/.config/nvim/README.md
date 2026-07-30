@@ -14,6 +14,7 @@ lua/config/
   lsp.lua                 -- native vim.lsp.enable() setup + diagnostics config
   colorscheme.lua         -- active colorscheme
   keymap.lua              -- general (non-plugin) keymaps
+  autocmds.lua            -- general (non-plugin) autocmds (e.g. auto-reload on external changes)
 lua/plugins/*.lua         -- one file per plugin (or plugin group), lazy.nvim spec
 lsp/*.lua                 -- per-server LSP configs (lua_ls, clangd, sourcekit)
 ```
@@ -40,7 +41,7 @@ lsp/*.lua                 -- per-server LSP configs (lua_ls, clangd, sourcekit)
 | [mason.nvim](https://github.com/williamboman/mason.nvim) | LSP/DAP tool installer |
 | [swift.nvim](https://github.com/devswiftzone/swift.nvim) | Swift tooling: build/run/test, linter, formatter, debugger, Xcode integration (loads only for `.swift` files) |
 | [nvim-cmp](https://github.com/hrsh7th/nvim-cmp), [LuaSnip](https://github.com/L3MON4D3/LuaSnip) | Completion/snippets dependencies for swift.nvim |
-| [alpha-nvim](https://github.com/goolord/alpha-nvim) | Start screen (disabled) |
+| [alpha-nvim](https://github.com/goolord/alpha-nvim) | Start screen shown on launch with custom header and menu (config in `lua/config/alpha.lua`) |
 | [noice.nvim](https://github.com/folke/noice.nvim) | UI for messages/cmdline/popupmenu (disabled) |
 | [mini.icons](https://github.com/echasnovski/mini.icons) | Icon provider used by which-key |
 | [vim-tmux-navigator](https://github.com/christoomey/vim-tmux-navigator) | Seamless `<C-h/j/k/l>` navigation between Neovim splits and tmux panes |
@@ -127,6 +128,16 @@ projects stay hidden as usual.
 Inside the quick-menu buffer: `<CR>` selects the file under cursor, `q`/`<Esc>` closes,
 delete/reorder lines like a normal buffer to remove/reorder entries (auto-saved on leave).
 
+### Alpha (start screen)
+
+| Keymap | Action |
+|---|---|
+| `E` | New file |
+| `F` | Find file (in `$HOME/Workspace` via Telescope) |
+| `R` | Recent files (Telescope oldfiles) |
+| `S` | Edit config (`$MYVIMRC`) |
+| `Q` | Quit Neovim |
+
 ### Which-key
 
 | Keymap | Action |
@@ -178,6 +189,16 @@ delete/reorder lines like a normal buffer to remove/reorder entries (auto-saved 
 | `gr` | Find references |
 | `<leader>rn` | Rename |
 | `<leader>ca` | Code action |
+
+## Auto-reload on external changes
+
+`autoread` (options.lua) plus autocmds in `lua/config/autocmds.lua` make Neovim automatically
+reload a buffer when the file changes on disk (e.g. an AI coding agent like opencode edits it in
+another pane). Triggers on `FocusGained`, `BufEnter`, and `CursorHold`/`CursorHoldI` (so it also
+picks up changes while idling in the same buffer, not just when switching focus); `updatetime` is
+lowered to `300` so the `CursorHold` check fires quickly. A notification is shown via
+`FileChangedShellPost` when a reload happens. If the buffer has unsaved local changes, Neovim
+falls back to its normal conflict prompt instead of silently overwriting them.
 
 ## Tmux integration
 

@@ -53,3 +53,6 @@ vim.opt.concealcursor = "nc"
 -- Automatically reload files modified outside of nvim
 vim.opt.autoread = true
 
+-- Lower updatetime so CursorHold-based checks (e.g. auto-reload) fire quickly
+vim.opt.updatetime = 300
+
