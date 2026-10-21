@@ -6,7 +6,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PACKAGES="nvim tmux zsh ghostty git opencode"
+PACKAGES="nvim tmux zsh ghostty git opencode openlogi"
 BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%Y%m%d%H%M%S)"
 
 echo "==> Dotfiles directory: $DOTFILES_DIR"
@@ -20,6 +20,8 @@ fi
 # 2. Core tools
 echo "==> Installing core tools via Homebrew (stow, git, neovim, tmux, lazygit, starship, zoxide, ripgrep, fd)..."
 brew install stow git neovim tmux lazygit starship zoxide ripgrep fd 2>&1 | tail -5
+echo "==> Installing apps via Homebrew Cask (openlogi)..."
+brew install --cask openlogi 2>&1 | tail -5
 
 # 3. Back up any conflicting real files/dirs before stowing
 target_for_package() {
@@ -30,6 +32,7 @@ target_for_package() {
     ghostty) echo "$HOME/.config/ghostty" ;;
     git) echo "$HOME/.gitconfig" ;;
     opencode) echo "$HOME/.config/opencode" ;;
+    openlogi) echo "$HOME/.config/openlogi/config.toml" ;;
   esac
 }
 
@@ -51,6 +54,9 @@ if [ "$backed_up_any" = true ]; then
 fi
 
 # 4. Stow everything
+# ~/.config/openlogi holds OpenLogi's runtime state (sockets/locks/backups); create it first so
+# stow links only config.toml instead of symlinking the whole directory into this repo.
+mkdir -p "$HOME/.config/openlogi"
 echo "==> Stowing packages: $PACKAGES"
 cd "$DOTFILES_DIR"
 stow -v $PACKAGES

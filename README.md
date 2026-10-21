@@ -14,6 +14,7 @@ dotfiles/
   ghostty/.config/ghostty/...     Ghostty terminal config
   git/.gitconfig                  Global git config
   opencode/.config/opencode/...   opencode config
+  openlogi/.config/openlogi/config.toml   OpenLogi mouse config (MX Master 4)
 ```
 
 ## Install
@@ -28,7 +29,7 @@ cd ~/dotfiles
 
 `install.sh` is idempotent (safe to re-run) and:
 1. Installs Homebrew if missing
-2. Installs core tools (`stow`, `git`, `neovim`, `tmux`, `lazygit`, `starship`, `zoxide`, `ripgrep`, `fd`)
+2. Installs core tools (`stow`, `git`, `neovim`, `tmux`, `lazygit`, `starship`, `zoxide`, `ripgrep`, `fd`) and the OpenLogi app (cask)
 3. Backs up any pre-existing real config files/dirs that would conflict (to `~/.dotfiles-backup-<timestamp>/`)
 4. Runs `stow` for all packages
 5. Creates an empty, untracked `~/.zshrc.secrets` template if one doesn't exist yet
@@ -43,7 +44,8 @@ tmux plugins.
 ```sh
 brew install stow
 cd ~/dotfiles
-stow nvim tmux zsh ghostty git opencode
+mkdir -p ~/.config/openlogi   # so stow links config.toml rather than the whole dir
+stow nvim tmux zsh ghostty git opencode openlogi
 ```
 
 This creates symlinks such as `~/.config/nvim -> ~/dotfiles/nvim/.config/nvim`,
@@ -119,3 +121,24 @@ Global `.gitconfig`: Kaleidoscope as diff/merge tool, Git LFS filters enabled.
 
 `opencode.jsonc`: default model `anthropic/opus-4-6`, asks before edits, allows bash freely, and
 defines a `code-reviewer` subagent focused on security/readability/performance/maintainability.
+
+### OpenLogi (`openlogi/`)
+
+Mouse config for [OpenLogi](https://openlogi.org/), a local-first Logitech Options+
+alternative (`brew install --cask openlogi`, done by `install.sh`). Only
+`~/.config/openlogi/config.toml` is stowed; the rest of that dir is runtime state (sockets,
+locks, rotating `config.toml.backup.N`). OpenLogi rewrites the file when you change a setting
+in the app, so changes show up as `git diff`s here.
+
+MX Master 4 setup: DPI 600, SmartShift ratchet, thumbwheel scrolls horizontally.
+
+| Button | Action |
+|---|---|
+| Back / Forward | `Cmd+[` / `Cmd+]` (in Zoom: `Cmd+Shift+A` / `Cmd+Shift+V`) |
+| Gesture button up / down | Mission Control / Show Desktop |
+| Gesture button left / right | Previous / next tab |
+| Gesture button click | Reload page |
+| DPI toggle | `Cmd+Alt+Shift+N` |
+
+Device settings are keyed by the mouse's serial (`[devices."serial:..."]`), so they follow this
+mouse to another Mac. A different MX Master 4 gets a new serial; copy the bindings under its key.
