@@ -150,3 +150,22 @@ function zle-keymap-select {
   fi
 }
 zle -N zle-keymap-select
+
+# yazi shortcuts
+function y() {
+    local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+    yazi "$@" --cwd-file="$tmp"
+    if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+        builtin cd -- "$cwd"
+    fi
+    rm -f -- "$tmp"
+}
+
+# add colors to r,w,x
+alias ls='eza'
+alias ll='eza -la'
+alias l='eza -l'
+
+# opencode
+export PATH=/Users/alexandremarcotte/.opencode/bin:$PATH
+export PATH="$HOME/.local/bin:$PATH"

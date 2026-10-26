@@ -121,6 +121,11 @@ Oh My Zsh + Powerlevel10k, `starship` and `zoxide` init, vim-mode keybindings
 |---|---|
 | `nv` | `nvim` |
 | `cdroot` | `cd` to the current git repo's top-level directory |
+| `ls` / `ll` / `l` | [`eza`](https://github.com/eza-community/eza) / `eza -la` / `eza -l` |
+| `y` | Open [`yazi`](https://github.com/sxyazi/yazi); on quit, `cd` into the directory you were browsing |
+
+`eza` and `yazi` aren't installed by `install.sh`: `brew install eza yazi`. `.zshrc` also puts
+`~/.opencode/bin` and `~/.local/bin` on `$PATH`.
 
 ### Ghostty (`ghostty/`)
 
