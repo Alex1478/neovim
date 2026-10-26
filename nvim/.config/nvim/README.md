@@ -14,9 +14,11 @@ lua/config/
   lsp.lua                 -- native vim.lsp.enable() setup + diagnostics config
   colorscheme.lua         -- active colorscheme
   keymap.lua              -- general (non-plugin) keymaps
+  ai_grammar.lua          -- AI grammar/writing fixes for the visual selection
   autocmds.lua            -- general (non-plugin) autocmds (e.g. auto-reload on external changes)
 lua/plugins/*.lua         -- one file per plugin (or plugin group), lazy.nvim spec
 lsp/*.lua                 -- per-server LSP configs (lua_ls, clangd, sourcekit)
+scripts/fix-grammar.sh    -- helper called by ai_grammar.lua (Anthropic API)
 ```
 
 ## Plugins
@@ -69,7 +71,7 @@ Leader is `<Space>`.
 | `<leader>bb` | n | Switch to alternate buffer |
 | `<leader>bn` / `<leader>bp` | n | Next / previous buffer |
 | `<leader>/` | n | Toggle search highlighting (and redraw) |
-| `<leader>l` | n | Toggle visible whitespace (`listchars`) |
+| `<leader>lb` | n | Toggle wrapping at word boundaries (`linebreak`) |
 | `\|` / `_` | n | Vertical / horizontal split |
 | `<C-h>` `<C-j>` `<C-k>` `<C-l>` | n, t | Move focus left / down / up / right — seamlessly crosses into tmux panes too (vim-tmux-navigator) |
 | `<Esc>` | n | Clear search highlight |
@@ -153,7 +155,44 @@ delete/reorder lines like a normal buffer to remove/reorder entries (auto-saved 
 | `<leader>jp` | Gitsigns preview hunk |
 | `<leader>jt` | Gitsigns toggle current line blame |
 
-`git-conflict.nvim` uses its own default mappings for navigating/resolving merge conflicts.
+`git-conflict.nvim` adds these buffer-local mappings, but **only in buffers that actually
+contain conflict markers** (they appear on `GitConflictDetected` and are removed again once the
+conflict is resolved):
+
+| Keymap | Mode | Action |
+|---|---|---|
+| `co` | n, v | Choose ours (current) |
+| `ct` | n, v | Choose theirs (incoming) |
+| `cb` | n, v | Choose both |
+| `c0` | n, v | Choose none |
+| `]x` | n | Next conflict |
+| `[x` | n | Previous conflict |
+
+Diagnostics are suppressed in conflicted buffers by our own autocmds in `plugins/git.lua`
+rather than by the plugin's `disable_diagnostics` option. Upstream still calls
+`vim.diagnostic.disable()`, which was **removed in Neovim 0.12**; that error aborts the
+plugin's `GitConflictDetected` callback before it installs the mappings above, so the option
+must stay `false` or all the conflict keymaps silently stop working.
+
+### AI grammar (visual mode)
+
+| Keymap | Action |
+|---|---|
+| `<leader>gg` | Fix grammar/spelling/punctuation in the selection (minimal edit) |
+| `<leader>gi` | Fix grammar **and** improve clarity, concision, and flow |
+
+Select text in visual mode and hit the keymap: the selection is piped to
+`scripts/fix-grammar.sh`, which asks a cheap Anthropic model to correct it, and the result
+replaces the selection as a single undoable change. The request runs asynchronously, so Neovim
+stays usable while it's in flight (a notification is shown when it starts and when it lands).
+`<leader>gg` is the conservative option — it only fixes mistakes and keeps your wording;
+`<leader>gi` is allowed to rewrite for clarity while keeping your voice.
+
+Requires `ANTHROPIC_API_KEY` in the environment (set it in the untracked `~/.zshrc.secrets`, see
+the root README) plus `curl` and `jq`. The model defaults to `claude-haiku-4-5` and can be
+overridden with the `GRAMMAR_MODEL` env var. Blockwise (`<C-v>`) selections are not supported;
+charwise and linewise are. If the API call fails, the error is shown and the buffer is left
+untouched.
 
 ### Swift (`.swift` files only, via swift.nvim)
 

@@ -18,8 +18,8 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 # 2. Core tools
-echo "==> Installing core tools via Homebrew (stow, git, neovim, tmux, lazygit, starship, zoxide, ripgrep, fd)..."
-brew install stow git neovim tmux lazygit starship zoxide ripgrep fd 2>&1 | tail -5
+echo "==> Installing core tools via Homebrew (stow, git, neovim, tmux, lazygit, starship, zoxide, ripgrep, fd, jq)..."
+brew install stow git neovim tmux lazygit starship zoxide ripgrep fd jq 2>&1 | tail -5
 echo "==> Installing apps via Homebrew Cask (openlogi)..."
 brew install --cask openlogi 2>&1 | tail -5
 

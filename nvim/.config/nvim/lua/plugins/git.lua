@@ -1,19 +1,37 @@
 return {
   {
     "akinsho/git-conflict.nvim",
-    -- TODO: remove patch once upstream fixes vim.diagnostic API for Neovim 0.12
-    -- Patched: ~/.local/share/nvim/lazy/git-conflict.nvim/lua/git-conflict.lua lines 652, 662
     version = "*",
     config = function()
       require("git-conflict").setup({
         default_mappings = true,
-        disable_diagnostics = true,
+        -- Must stay false: upstream's GitConflictDetected handler calls
+        -- `vim.diagnostic.disable()`, removed in Neovim 0.12. The error aborts the
+        -- callback before it installs the buffer mappings (co/ct/cb/c0/]x/[x).
+        -- We do the diagnostic toggling ourselves below with the modern API.
+        disable_diagnostics = false,
         list_opener = "copen",
         highlights = {
           current = "DiffAdd",
           incoming = "DiffChange",
         },
         debug = false,
+      })
+
+      local group = vim.api.nvim_create_augroup("GitConflictDiagnostics", { clear = true })
+      vim.api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = "GitConflictDetected",
+        callback = function()
+          vim.diagnostic.enable(false, { bufnr = vim.api.nvim_get_current_buf() })
+        end,
+      })
+      vim.api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = "GitConflictResolved",
+        callback = function()
+          vim.diagnostic.enable(true, { bufnr = vim.api.nvim_get_current_buf() })
+        end,
       })
     end,
   },

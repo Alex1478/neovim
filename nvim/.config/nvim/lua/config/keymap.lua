@@ -27,8 +27,8 @@ vim.keymap.set('n', '<leader>bp', ':bprevious<cr>', { desc = 'Previous buffer' }
 -- Toggle search highlighting (moved off <C-l> to free it for vim-tmux-navigator)
 vim.keymap.set('n', '<leader>/', ':set hlsearch!<cr><C-l>', { desc = 'Toggle search highlighting' })
 
--- Toggle visible whitespace characters
-vim.keymap.set('n', '<leader>l', ':listchars!<cr>', { desc = 'Toggle [l]istchars' })
+-- Toggle wrapping at word boundaries
+vim.keymap.set('n', '<leader>lb', ':set linebreak!<cr>', { desc = 'Toggle [l]ine[b]reak (wrap at word boundaries)' })
 
 -- Split
 vim.keymap.set('n', '|', ':vsplit<CR>', { desc = 'vertical split', silent = true })

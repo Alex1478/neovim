@@ -29,7 +29,7 @@ cd ~/dotfiles
 
 `install.sh` is idempotent (safe to re-run) and:
 1. Installs Homebrew if missing
-2. Installs core tools (`stow`, `git`, `neovim`, `tmux`, `lazygit`, `starship`, `zoxide`, `ripgrep`, `fd`) and the OpenLogi app (cask)
+2. Installs core tools (`stow`, `git`, `neovim`, `tmux`, `lazygit`, `starship`, `zoxide`, `ripgrep`, `fd`, `jq`) and the OpenLogi app (cask)
 3. Backs up any pre-existing real config files/dirs that would conflict (to `~/.dotfiles-backup-<timestamp>/`)
 4. Runs `stow` for all packages
 5. Creates an empty, untracked `~/.zshrc.secrets` template if one doesn't exist yet
@@ -69,6 +69,7 @@ export FIGHTCAMP_GITHUB_TOKEN=...
 export OPENAI_API_KEY=...
 export GEMINI_API_KEY=...
 export SEGMENT_TOKEN=...
+export ANTHROPIC_API_KEY=...   # used by Neovim's <leader>gg / <leader>gi grammar fixes
 ```
 
 ## Tools
@@ -79,6 +80,11 @@ Full plugin list, keymaps, and LSP setup are documented in
 [`nvim/.config/nvim/README.md`](nvim/.config/nvim/README.md) — it covers lazy.nvim plugins
 (telescope, harpoon, neo-tree, which-key, DAP, swift.nvim, git tooling, vim-tmux-navigator,
 etc.) and every keymap in detail.
+
+Note: selecting text in visual mode and pressing `<leader>gg` (fix grammar) or `<leader>gi`
+(fix grammar + improve phrasing) rewrites the selection using a cheap Anthropic model via
+`nvim/.config/nvim/scripts/fix-grammar.sh`. It needs `ANTHROPIC_API_KEY` in `~/.zshrc.secrets`
+and `jq` installed.
 
 ### tmux (`tmux/`)
 
