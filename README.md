@@ -95,10 +95,18 @@ needed). Highlights:
 |---|---|
 | `prefix` | `C-s` |
 | `prefix + h/j/k/l` | Move focus between panes |
+| `prefix + H` / `prefix + L` | Swap the current pane with the previous / next one (repeatable; replaces the default `prefix + L` "last session") |
+| `prefix + <` / `prefix + >` | Move the current window left / right (repeatable; replaces the default window/pane menus) |
+| `S-Left` / `S-Right` | Previous / next window (no prefix; shadows Shift+arrow in programs running inside tmux) |
+| `C-S-Left` / `C-S-Right` | Move the current window left / right and follow it (no prefix) |
+| `M-1` … `M-5` | Jump to window 1–5 (no prefix) |
 | `prefix + \|` / `prefix + _` | Split vertical / horizontal |
 | `prefix + g` | Open [lazygit](https://github.com/jesseduffield/lazygit) in a floating popup (90%×90%, auto-closes on exit; `<ctrl+c>` quits lazygit) |
 | `prefix + r` | Reload tmux config |
 | `prefix + S` / `prefix + R` | Save / restore session (tmux-resurrect) |
+
+Windows are numbered from 1 (`base-index 1`) and renumbered when one closes, so `M-1`…`M-5`
+match the window list.
 
 Plugins (via TPM): `catppuccin/tmux`, `tmux-cpu`, `tmux-battery`, `tmux-resurrect`,
 `tmux-continuum` (auto session restore), `vim-tmux-navigator` (paired with the Neovim plugin of
