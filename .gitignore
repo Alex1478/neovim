@@ -11,6 +11,15 @@
 *.secrets.*
 *.local
 *.bak
+opencode/.config/opencode/service.json
+
+# ...but the bin package mirrors ~/.local/bin
+!/bin/.local/
+
+# Runtime state written into stowed dirs
+tmux/.config/tmux/plugins/
+tmux/.config/tmux/*.log
+openlogi/.config/openlogi/*.lock
 
 # opencode's own node/bun artifacts (it has its own .gitignore too, kept as defense-in-depth)
 opencode/.config/opencode/node_modules
