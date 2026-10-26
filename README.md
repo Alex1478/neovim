@@ -115,7 +115,9 @@ copy-on-select enabled.
 
 ### git (`git/`)
 
-Global `.gitconfig`: Kaleidoscope as diff/merge tool, Git LFS filters enabled.
+Global `.gitconfig`: Neovim (`nvimdiff`) as diff/merge tool (`git difftool` / `git mergetool`;
+merge layout is `LOCAL,BASE,REMOTE` on top with `MERGED` below), `zdiff3` conflict markers,
+Git LFS filters enabled.
 
 ### opencode (`opencode/`)
 
