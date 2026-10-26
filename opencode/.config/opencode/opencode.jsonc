@@ -5,6 +5,9 @@
     "edit": "ask",                   // ask before editing files
     "bash": "allow"       
   },
+  "plugins": [
+    "@openchamber/opencode-claude"
+  ],
   "autoupdate": true,
   "agent": {
     "code-reviewer": {
@@ -18,7 +21,18 @@
         "bash": true
       }
     }
+  },
+  "mcp": {
+    "xcode": {
+      "type": "local",
+      "command": ["xcrun", "mcpbridge"]
+    }
+  },
+  "provider": {
+    "claude-code": {
+      "options": {
+        "cliPath": "{env:HOME}/.local/bin/claude"
+      }
+    }
   }
 }
-
-// list of models here: https://models.dev

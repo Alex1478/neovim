@@ -142,6 +142,12 @@ Git LFS filters enabled.
 
 `opencode.jsonc`: default model `anthropic/opus-4-6`, asks before edits, allows bash freely, and
 defines a `code-reviewer` subagent focused on security/readability/performance/maintainability.
+It also loads the `@openchamber/opencode-claude` plugin, points the `claude-code` provider at
+`~/.local/bin/claude`, and registers Xcode's MCP server (`xcrun mcpbridge`) as `xcode`.
+
+`tui.json` adds Vim keybindings to the prompt (`@leohenon/opencode-vim-plugin`). `cli.json`
+holds the v2 CLI settings: theme, scrolling, word-wrapped diffs, hidden thinking.
+`service.json` stores opencode's local server password, so it's gitignored.
 
 ### OpenLogi (`openlogi/`)
 
