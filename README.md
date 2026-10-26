@@ -15,6 +15,7 @@ dotfiles/
   git/.gitconfig                  Global git config
   opencode/.config/opencode/...   opencode config
   openlogi/.config/openlogi/config.toml   OpenLogi mouse config (MX Master 4)
+  bin/.local/bin/...              Personal scripts on $PATH (simshot)
 ```
 
 ## Install
@@ -44,8 +45,8 @@ tmux plugins.
 ```sh
 brew install stow
 cd ~/dotfiles
-mkdir -p ~/.config/openlogi   # so stow links config.toml rather than the whole dir
-stow nvim tmux zsh ghostty git opencode openlogi
+mkdir -p ~/.config/openlogi ~/.local/bin   # so stow links files inside them rather than the whole dirs
+stow nvim tmux zsh ghostty git opencode openlogi bin
 ```
 
 This creates symlinks such as `~/.config/nvim -> ~/dotfiles/nvim/.config/nvim`,
@@ -169,3 +170,25 @@ MX Master 4 setup: DPI 600, SmartShift ratchet, thumbwheel scrolls horizontally.
 
 Device settings are keyed by the mouse's serial (`[devices."serial:..."]`), so they follow this
 mouse to another Mac. A different MX Master 4 gets a new serial; copy the bindings under its key.
+
+### bin (`bin/`)
+
+Personal scripts, stowed into `~/.local/bin` (already on `$PATH` via `.zshrc`).
+
+`simshot` saves a PNG screenshot of a booted iOS Simulator to `./Screenshots/` (created in the
+current directory), named `<Device> - <YYYY-MM-DD at HH.MM.SS>.png`, and prints the path. It
+uses `xcrun simctl`, so it works with Xcode's Device Hub, which has no screenshot shortcut.
+Requires `jq`.
+
+| Flag | Action |
+|---|---|
+| `-d <name\|udid>` | Pick the device (name is case-insensitive) |
+| `-m alpha\|black\|ignored` | Corner mask (default `alpha`: transparent rounded corners) |
+| `-c` | Also copy the image to the clipboard |
+| `-o` | Reveal the file in Finder |
+| `-h` | Help |
+
+With several simulators booted and no `-d`, it picks the device named in the front Device Hub /
+Simulator.app window. That needs Accessibility permission for your terminal (System Settings →
+Privacy & Security → Accessibility). If the title can't be read, it uses the most recently used
+booted simulator.

@@ -6,7 +6,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PACKAGES="nvim tmux zsh ghostty git opencode openlogi"
+PACKAGES="nvim tmux zsh ghostty git opencode openlogi bin"
 BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%Y%m%d%H%M%S)"
 
 echo "==> Dotfiles directory: $DOTFILES_DIR"
@@ -33,6 +33,7 @@ target_for_package() {
     git) echo "$HOME/.gitconfig" ;;
     opencode) echo "$HOME/.config/opencode" ;;
     openlogi) echo "$HOME/.config/openlogi/config.toml" ;;
+    bin) echo "$HOME/.local/bin/simshot" ;;
   esac
 }
 
@@ -57,6 +58,8 @@ fi
 # ~/.config/openlogi holds OpenLogi's runtime state (sockets/locks/backups); create it first so
 # stow links only config.toml instead of symlinking the whole directory into this repo.
 mkdir -p "$HOME/.config/openlogi"
+# ~/.local/bin also holds tools installed by other means (pipx, Claude Code, ...).
+mkdir -p "$HOME/.local/bin"
 echo "==> Stowing packages: $PACKAGES"
 cd "$DOTFILES_DIR"
 stow -v $PACKAGES

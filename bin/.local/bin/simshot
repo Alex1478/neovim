@@ -1,0 +1,112 @@
+#!/usr/bin/env zsh
+# simshot: screenshot the frontmost booted iOS Simulator into ./Screenshots (relative to $PWD).
+# Works with Xcode's Device Hub (no Simulator.app needed) since it goes through `simctl`.
+setopt no_unset pipe_fail
+zmodload zsh/datetime
+
+usage() {
+  cat <<'EOF'
+Usage: simshot [-d <name|udid>] [-m alpha|black|ignored] [-c] [-o] [-h]
+
+Saves a PNG screenshot of a booted simulator to ./Screenshots/<Device> - <timestamp>.png
+
+Device selection (first match wins):
+  1. -d <name|udid>      explicit device (name is case-insensitive)
+  2. the only booted simulator
+  3. the device shown in the front Device Hub / Simulator.app window
+     (needs Accessibility permission for your terminal)
+  4. the most recently used booted simulator
+
+Options:
+  -d <name|udid>  pick the device explicitly
+  -m <mask>       corner mask: alpha (default, transparent corners), black, ignored
+  -c              also copy the image to the clipboard
+  -o              reveal the screenshot in Finder
+  -h              show this help
+EOF
+}
+
+die() { print -u2 "simshot: $*"; exit 1 }
+
+device="" mask="alpha" copy=false reveal=false
+while getopts "d:m:coh" opt; do
+  case $opt in
+    d) device=$OPTARG ;;
+    m) mask=$OPTARG ;;
+    c) copy=true ;;
+    o) reveal=true ;;
+    h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+[[ $mask == (alpha|black|ignored) ]] || die "invalid mask '$mask' (alpha, black or ignored)"
+command -v jq >/dev/null || die "jq is required (brew install jq)"
+
+# Booted devices as "udid<TAB>name", most recently used first.
+booted=(${(f)"$(xcrun simctl list devices booted -j | jq -r '
+  [.devices[][] | select(.state == "Booted")]
+  | sort_by(.lastUsedAt // "") | reverse
+  | .[] | [.udid, .name] | @tsv')"})
+(( ${#booted} )) || die "no booted simulator"
+
+# Title of the front Device Hub / Simulator.app window, empty if unavailable.
+front_window_title() {
+  osascript 2>/dev/null <<'EOF'
+tell application "System Events"
+  repeat with appName in {"DeviceHub", "Simulator"}
+    if exists process appName then
+      tell process appName
+        if (count of windows) > 0 then return name of front window
+      end tell
+    end if
+  end repeat
+end tell
+return ""
+EOF
+}
+
+udid="" name=""
+if [[ -n $device ]]; then
+  for line in $booted; do
+    if [[ ${line%%$'\t'*} == $device || ${(L)line#*$'\t'} == ${(L)device} ]]; then
+      udid=${line%%$'\t'*} name=${line#*$'\t'}
+      break
+    fi
+  done
+  [[ -n $udid ]] || die "no booted simulator matching '$device'"
+elif (( ${#booted} > 1 )); then
+  # Longest name found in the title, so "iPhone 18 Pro Max" beats "iPhone 18 Pro".
+  title=$(front_window_title)
+  if [[ -n $title ]]; then
+    for line in $booted; do
+      candidate=${line#*$'\t'}
+      if [[ $title == *${candidate}* && ${#candidate} -gt ${#name} ]]; then
+        udid=${line%%$'\t'*} name=$candidate
+      fi
+    done
+  fi
+fi
+if [[ -z $udid ]]; then
+  udid=${booted[1]%%$'\t'*} name=${booted[1]#*$'\t'}
+fi
+
+dir="$PWD/Screenshots"
+mkdir -p "$dir" || die "cannot create $dir"
+base="$dir/${name//\//-} - $(strftime '%Y-%m-%d at %H.%M.%S' $EPOCHSECONDS)"
+file="$base.png"
+n=2
+while [[ -e $file ]]; do file="$base ($((n++))).png"; done
+
+out=$(xcrun simctl io "$udid" screenshot --type=png --mask="$mask" "$file" 2>&1) \
+  || die "screenshot failed: $out"
+
+if $copy; then
+  osascript - "$file" >/dev/null <<'EOF' || print -u2 "simshot: could not copy to clipboard"
+on run argv
+  set the clipboard to (read (POSIX file (item 1 of argv)) as «class PNGf»)
+end run
+EOF
+fi
+$reveal && open -R "$file"
+
+print -r -- "$file"
